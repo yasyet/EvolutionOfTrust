@@ -72,16 +72,43 @@ def playRound(agentA: Agent, agentB: Agent, payoffMatrix: list):
     agentA.agentMemory.append(moveB)
     agentB.agentMemory.append(moveA)
 
+
+# Selection mechanism to retain top-performing agents
+# Kills off the lower-performing agents and replaces them with copies of the higher-performing ones
+def selection(agentTable: list, retain_fraction=0.5):
+    # Sort agents by score in descending order
+    sorted_agents = sorted(agentTable, key=lambda agent: agent.score, reverse=True)
+    len_sorted = len(sorted_agents)
+
+    # Retain top fraction of agents and replace the rest
+    retain_length = int(len_sorted * retain_fraction)
+    retained_agents = sorted_agents[:retain_length]
+    while len(retained_agents) < len(agentTable):
+        parent = random.choice(retained_agents)
+        child = Agent(parent.strategy)
+        retained_agents.append(child)
+
+    return retained_agents
+
+
 # Placeholder for arena function
-def arena(agentTable, payoffMatrix):
-    for agent in agentTable:
-        # Exclude self
-        opponents = [a for a in agentTable if a != agent]
+def arena(agentTable, payoffMatrix, rounds=5, epochs=1000):
+    # Simulate multiple epochs (evolutionary cycles)
+    for _epoch in range(epochs):
+        # Simulate multiple rounds within each epoch
+        for _round in range(rounds):
+            # Each agent plays against every other agent
+            for agent in agentTable:
+                # Exclude self
+                opponents = [a for a in agentTable if a != agent]
 
-        for opponent in opponents:
-            playRound(agent, opponent, payoffMatrix)
+                for opponent in opponents:
+                    playRound(agent, opponent, payoffMatrix)
 
-    return agentTable
+            return agentTable
+
+        # After each epoch, a simple selection mechanism is applied
+
 
 
 def main():
